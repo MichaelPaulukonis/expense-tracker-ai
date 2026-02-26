@@ -1,0 +1,97 @@
+"use client";
+
+import Link from "next/link";
+import { useExpenses } from "@/context/ExpenseContext";
+import SummaryCards from "@/components/SummaryCards";
+import SpendingChart from "@/components/SpendingChart";
+import { formatCurrency, formatDate, CATEGORY_BG } from "@/lib/utils";
+import { ArrowRight, PlusCircle } from "lucide-react";
+
+export default function Dashboard() {
+  const { expenses, isLoading } = useExpenses();
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600" />
+      </div>
+    );
+  }
+
+  const recent = expenses.slice(0, 5);
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold text-gray-900">Dashboard</h1>
+          <p className="text-gray-500 text-sm mt-1">Your spending overview</p>
+        </div>
+        <Link
+          href="/expenses/new"
+          className="flex items-center gap-2 bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition-colors text-sm font-medium"
+        >
+          <PlusCircle size={16} />
+          Add Expense
+        </Link>
+      </div>
+
+      <SummaryCards expenses={expenses} />
+      <SpendingChart expenses={expenses} />
+
+      <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+        <div className="flex items-center justify-between mb-4">
+          <h3 className="text-base font-semibold text-gray-900">
+            Recent Expenses
+          </h3>
+          <Link
+            href="/expenses"
+            className="text-sm text-indigo-600 hover:text-indigo-700 flex items-center gap-1"
+          >
+            View all <ArrowRight size={14} />
+          </Link>
+        </div>
+
+        {recent.length === 0 ? (
+          <div className="text-center py-8">
+            <p className="text-gray-400 mb-3">
+              No expenses yet. Start tracking!
+            </p>
+            <Link
+              href="/expenses/new"
+              className="inline-flex items-center gap-2 text-sm text-indigo-600 hover:text-indigo-700"
+            >
+              <PlusCircle size={16} />
+              Add your first expense
+            </Link>
+          </div>
+        ) : (
+          <div className="divide-y divide-gray-100">
+            {recent.map((expense) => (
+              <div key={expense.id} className="flex items-center gap-4 py-3">
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2 mb-0.5">
+                    <span
+                      className={`text-xs font-medium px-2 py-0.5 rounded-full ${CATEGORY_BG[expense.category]}`}
+                    >
+                      {expense.category}
+                    </span>
+                    <span className="text-xs text-gray-400">
+                      {formatDate(expense.date)}
+                    </span>
+                  </div>
+                  <p className="text-sm text-gray-700 truncate">
+                    {expense.description}
+                  </p>
+                </div>
+                <span className="text-sm font-semibold text-gray-900 shrink-0">
+                  {formatCurrency(expense.amount)}
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
