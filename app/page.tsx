@@ -1,14 +1,17 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { useExpenses } from "@/context/ExpenseContext";
 import SummaryCards from "@/components/SummaryCards";
 import SpendingChart from "@/components/SpendingChart";
+import ExportModal from "@/components/ExportModal";
 import { formatCurrency, formatDate, CATEGORY_BG } from "@/lib/utils";
-import { ArrowRight, PlusCircle } from "lucide-react";
+import { ArrowRight, FileDown, PlusCircle } from "lucide-react";
 
 export default function Dashboard() {
   const { expenses, isLoading } = useExpenses();
+  const [showExport, setShowExport] = useState(false);
 
   if (isLoading) {
     return (
@@ -27,13 +30,22 @@ export default function Dashboard() {
           <h1 className="text-2xl font-bold text-gray-900">Dashboard</h1>
           <p className="text-gray-500 text-sm mt-1">Your spending overview</p>
         </div>
-        <Link
-          href="/expenses/new"
-          className="flex items-center gap-2 bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition-colors text-sm font-medium"
-        >
-          <PlusCircle size={16} />
-          Add Expense
-        </Link>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => setShowExport(true)}
+            className="flex items-center gap-2 bg-white text-gray-700 border border-gray-300 px-4 py-2 rounded-lg hover:bg-gray-50 transition-colors text-sm font-medium shadow-sm"
+          >
+            <FileDown size={16} />
+            Export Data
+          </button>
+          <Link
+            href="/expenses/new"
+            className="flex items-center gap-2 bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition-colors text-sm font-medium"
+          >
+            <PlusCircle size={16} />
+            Add Expense
+          </Link>
+        </div>
       </div>
 
       <SummaryCards expenses={expenses} />
@@ -92,6 +104,13 @@ export default function Dashboard() {
           </div>
         )}
       </div>
+
+      {showExport && (
+        <ExportModal
+          expenses={expenses}
+          onClose={() => setShowExport(false)}
+        />
+      )}
     </div>
   );
 }
