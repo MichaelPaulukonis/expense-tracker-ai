@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { X, FileDown, Cloud, Calendar, Share2, Clock, Zap } from "lucide-react";
 import { Expense } from "@/types/expense";
 import ExportNowTab from "./export/ExportNowTab";
@@ -35,11 +35,21 @@ export default function ExportHub({ expenses, onClose }: ExportHubProps) {
   const [activeTab, setActiveTab] = useState<Tab>("export");
   const [visible, setVisible] = useState(false);
   const [historyCount, setHistoryCount] = useState(0);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
 
   // Slide in on mount
   useEffect(() => {
     const raf = requestAnimationFrame(() => setVisible(true));
     return () => cancelAnimationFrame(raf);
+  }, []);
+
+  // Move focus into the dialog on open; restore it to the trigger on close
+  useEffect(() => {
+    const previouslyFocused = document.activeElement as HTMLElement | null;
+    closeButtonRef.current?.focus();
+    return () => {
+      previouslyFocused?.focus();
+    };
   }, []);
 
   // Escape key
@@ -103,6 +113,7 @@ export default function ExportHub({ expenses, onClose }: ExportHubProps) {
               </p>
             </div>
             <button
+              ref={closeButtonRef}
               onClick={onClose}
               className="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white transition-colors"
               aria-label="Close"

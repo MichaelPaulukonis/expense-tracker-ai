@@ -393,11 +393,26 @@ export function getIntegration(id: IntegrationId): IntegrationStatus {
 
 // ── Browser download functions ─────────────────────────────────────────────
 
+// Spreadsheet apps interpret leading =, +, -, @ as formula triggers. Prefixing
+// with a single quote forces the cell to be read as plain text instead.
+function sanitizeCsvCell(value: string): string {
+  return /^[=+\-@]/.test(value) ? `'${value}` : value;
+}
+
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 export function doDownloadCSV(expenses: Expense[], filename: string): void {
   const rows = expenses.map((e) => [
     e.date,
     e.category,
-    `"${e.description.replace(/"/g, '""')}"`,
+    `"${sanitizeCsvCell(e.description).replace(/"/g, '""')}"`,
     e.amount.toFixed(2),
   ]);
   const content = [
@@ -428,19 +443,19 @@ export function doDownloadJSON(expenses: Expense[], filename: string): void {
   );
 }
 
-export function doDownloadPDF(expenses: Expense[], filename: string): void {
+export function doDownloadPDF(expenses: Expense[], filename: string): boolean {
   const total = expenses.reduce((s, e) => s + e.amount, 0);
   const rows = expenses
     .map(
       (e) => `<tr>
-      <td>${e.date}</td><td>${e.category}</td><td>${e.description}</td>
+      <td>${escapeHtml(e.date)}</td><td>${escapeHtml(e.category)}</td><td>${escapeHtml(e.description)}</td>
       <td style="text-align:right;font-weight:600">${formatCurrency(e.amount)}</td>
     </tr>`
     )
     .join("");
 
   const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"/>
-<title>${filename}</title><style>
+<title>${escapeHtml(filename)}</title><style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:-apple-system,sans-serif;font-size:13px;padding:32px;color:#111}
 h1{font-size:20px;font-weight:700;color:#1e1b4b;margin-bottom:4px}
@@ -470,10 +485,10 @@ tfoot td{border-top:2px solid #4f46e5;font-weight:700;padding-top:11px}
 </body></html>`;
 
   const win = window.open("", "_blank");
-  if (win) {
-    win.document.write(html);
-    win.document.close();
-  }
+  if (!win) return false;
+  win.document.write(html);
+  win.document.close();
+  return true;
 }
 
 function triggerDownload(

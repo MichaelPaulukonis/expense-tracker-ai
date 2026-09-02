@@ -8,6 +8,7 @@ import {
   Loader2,
   ChevronLeft,
   Sparkles,
+  XCircle,
 } from "lucide-react";
 import { Expense } from "@/types/expense";
 import { formatCurrency } from "@/lib/utils";
@@ -22,7 +23,7 @@ import {
   estimateFileSizeKB,
 } from "@/lib/cloudExportStore";
 
-type Phase = "list" | "confirm" | "exporting" | "done";
+type Phase = "list" | "confirm" | "exporting" | "done" | "error";
 
 const TAG_STYLES: Record<string, string> = {
   Popular: "bg-indigo-100 text-indigo-700",
@@ -69,9 +70,17 @@ export default function ExportNowTab({ expenses, onExported }: Props) {
     const today = new Date().toISOString().split("T")[0];
     const filename = `${selected.id}-${today}`;
 
-    if (selected.format === "csv") doDownloadCSV(filtered, filename);
-    else if (selected.format === "json") doDownloadJSON(filtered, filename);
-    else doDownloadPDF(filtered, filename);
+    if (selected.format === "csv") {
+      doDownloadCSV(filtered, filename);
+    } else if (selected.format === "json") {
+      doDownloadJSON(filtered, filename);
+    } else {
+      const opened = doDownloadPDF(filtered, filename);
+      if (!opened) {
+        setPhase("error");
+        return;
+      }
+    }
 
     addHistoryRecord({
       timestamp: new Date().toISOString(),
@@ -120,6 +129,30 @@ export default function ExportNowTab({ expenses, onExported }: Props) {
             View History <ArrowRight size={14} />
           </button>
         </div>
+      </div>
+    );
+  }
+
+  // ── Error screen ──────────────────────────────────────────
+  if (phase === "error") {
+    return (
+      <div className="flex flex-col items-center justify-center py-16 px-6 text-center">
+        <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mb-4">
+          <XCircle size={30} className="text-red-600" />
+        </div>
+        <h3 className="text-lg font-semibold text-gray-900 mb-1">
+          Pop-up Blocked
+        </h3>
+        <p className="text-sm text-gray-500 mb-7 max-w-xs">
+          Your browser blocked the report tab. Allow pop-ups for this site
+          and try again.
+        </p>
+        <button
+          onClick={() => setPhase("confirm")}
+          className="px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm font-medium hover:bg-indigo-700 transition-colors"
+        >
+          Try Again
+        </button>
       </div>
     );
   }
