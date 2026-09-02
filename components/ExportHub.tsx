@@ -69,8 +69,10 @@ export default function ExportHub({ expenses, onClose }: ExportHubProps) {
     };
   }, []);
 
-  // Track history count for badge
+  // Track history count for badge; re-reads on tab change since other tabs
+  // write to the same localStorage-backed history log.
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setHistoryCount(loadHistory().length);
   }, [activeTab]);
 
@@ -161,7 +163,7 @@ export default function ExportHub({ expenses, onClose }: ExportHubProps) {
             />
           )}
           {activeTab === "integrations" && (
-            <IntegrationsTab expenses={expenses} />
+            <IntegrationsTab />
           )}
           {activeTab === "schedule" && <ScheduleTab />}
           {activeTab === "share" && <ShareTab expenses={expenses} />}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState } from "react";
 import {
   Copy,
   Mail,
@@ -14,7 +14,7 @@ import { formatCurrency } from "@/lib/utils";
 import { addHistoryRecord, estimateFileSizeKB } from "@/lib/cloudExportStore";
 
 // ── Decorative QR code (SVG, non-scannable but visually authentic) ─────────
-function QrDecoration({ seed }: { seed: string }) {
+function QrDecoration() {
   // Fixed "data" dots that fill the QR data region convincingly
   const dataDots: [number, number][] = [
     [8, 0],[10, 0],[12, 0],[9, 1],[11, 1],[8, 2],[10, 2],[12, 2],
@@ -32,7 +32,6 @@ function QrDecoration({ seed }: { seed: string }) {
     [0, 18],[1, 18],[5, 18],[15, 18],[20, 18],
     [3, 19],[6, 19],[14, 19],[16, 19],[18, 19],
     [0, 20],[2, 20],[4, 20],[14, 20],[17, 20],[20, 20],
-    // Extra seed-influenced dots
     [9, 9],[11, 11],[13, 13],[10, 14],[12, 16],[13, 10],
   ];
 
@@ -75,11 +74,8 @@ interface Props {
 }
 
 export default function ShareTab({ expenses }: Props) {
-  // Stable share ID for this session
-  const shareId = useMemo(
-    () => Math.random().toString(36).slice(2, 10),
-    []
-  );
+  // Stable share ID for this session (lazy init so it's generated once, not on every render)
+  const [shareId] = useState(() => Math.random().toString(36).slice(2, 10));
   const shareUrl = `https://expensetracker.app/shared/${shareId}`;
 
   const [urlCopied, setUrlCopied] = useState(false);
@@ -163,7 +159,7 @@ export default function ShareTab({ expenses }: Props) {
           QR Code
         </p>
         <div className="flex items-center gap-4">
-          <QrDecoration seed={shareId} />
+          <QrDecoration />
           <div>
             <p className="text-sm font-medium text-gray-800 mb-1">
               Scan to open your report

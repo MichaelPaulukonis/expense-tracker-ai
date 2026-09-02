@@ -1,24 +1,17 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { useExpenses } from "@/context/ExpenseContext";
 import ExpenseForm from "@/components/ExpenseForm";
-import { Expense } from "@/types/expense";
 import Link from "next/link";
 
 export default function EditExpensePage() {
   const params = useParams();
   const { expenses, isLoading } = useExpenses();
   // undefined = not yet searched, null = not found, Expense = found
-  const [expense, setExpense] = useState<Expense | null | undefined>(undefined);
-
-  useEffect(() => {
-    if (!isLoading) {
-      const found = expenses.find((e) => e.id === params.id);
-      setExpense(found ?? null);
-    }
-  }, [isLoading, expenses, params.id]);
+  const expense = isLoading
+    ? undefined
+    : expenses.find((e) => e.id === params.id) ?? null;
 
   if (isLoading || expense === undefined) {
     return (

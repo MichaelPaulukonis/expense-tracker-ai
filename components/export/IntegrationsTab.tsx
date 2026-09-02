@@ -9,7 +9,6 @@ import {
   Unplug,
   Plug,
 } from "lucide-react";
-import { Expense } from "@/types/expense";
 import {
   IntegrationId,
   IntegrationStatus,
@@ -19,11 +18,7 @@ import {
   saveIntegration,
 } from "@/lib/cloudExportStore";
 
-interface Props {
-  expenses: Expense[];
-}
-
-export default function IntegrationsTab({ expenses }: Props) {
+export default function IntegrationsTab() {
   const [integrations, setIntegrations] = useState<
     Record<IntegrationId, IntegrationStatus>
   >(() =>

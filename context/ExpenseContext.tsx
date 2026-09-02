@@ -30,6 +30,9 @@ export function ExpenseProvider({ children }: { children: React.ReactNode }) {
     const stored = loadExpenses();
     const data = stored.length > 0 ? stored : generateSeedData();
     if (stored.length === 0) saveExpenses(data);
+    // Deliberately set after mount, not via lazy useState init: server has no
+    // localStorage, so matching that on first client render avoids a hydration mismatch.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setExpenses(data);
     setIsLoading(false);
   }, []);
