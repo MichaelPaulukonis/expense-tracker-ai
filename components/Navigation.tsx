@@ -2,7 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, List, PlusCircle, DollarSign } from "lucide-react";
+import {
+  LayoutDashboard,
+  List,
+  PlusCircle,
+  DollarSign,
+  Tags,
+  Store,
+} from "lucide-react";
 
 export default function Navigation() {
   const pathname = usePathname();
@@ -32,6 +39,18 @@ export default function Navigation() {
               active={pathname === "/expenses"}
               icon={<List size={16} />}
               label="Expenses"
+            />
+            <NavLink
+              href="/reports/categories"
+              active={pathname === "/reports/categories"}
+              icon={<Tags size={16} />}
+              label="Categories"
+            />
+            <NavLink
+              href="/reports/vendors"
+              active={pathname === "/reports/vendors"}
+              icon={<Store size={16} />}
+              label="Vendors"
             />
             <Link
               href="/expenses/new"
